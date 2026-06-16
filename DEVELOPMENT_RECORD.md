@@ -48,16 +48,12 @@ Target: arm64-apple-macosx27.0.0
 ```
 
 `xcodebuild -version` 提示当前只有 Command Line Tools，不是完整 Xcode。  
-开源仓库不包含任何私有签名证书、provisioning profile 或本机信任配置。`security find-identity -v -p codesigning` 的输出只代表当前电脑是否有可用 Apple Developer 签名身份；正式分发可双击二进制 App 时，应由分发者使用自己的 Apple Developer 证书签名和公证。
+开源仓库不包含任何私有签名材料或本机信任配置。`security find-identity -v -p codesigning` 的输出只代表当前电脑是否有可用签名身份；正式二进制分发的签名与公证不属于本开源仓库内容。
 
 ## 3. 目录结构
 
 ```text
 CloudLocalManagerSource/
-  AppStore/
-    metadata-en.md
-    metadata-zh.md
-    release-checklist.md
   Assets/
     CloudLocalManager-1024.png
     CloudLocalManager.icns
@@ -66,7 +62,6 @@ CloudLocalManagerSource/
     CloudLocalManager.swift
   Tools/
     make_icon.swift
-  Entitlements-AppStore.plist
   Info.plist
   build.sh
   run.sh
@@ -86,8 +81,9 @@ CloudLocalManagerSource/
 - `Info.plist`：App 包信息，包含名称、Bundle ID、图标、最低系统版本。
 - `build.sh`：编译和打包脚本；默认使用本机 ad-hoc App 封装，不需要私有证书。
 - `run.sh`：从源码直接编译并运行，适合开源用户本机验证。
-- `Entitlements-AppStore.plist`：App Store 沙盒权限草案。
-- `AppStore/`：上架文案、隐私说明和发布检查清单。
+- `NOTICE.md`：正式商标、关联关系和第三方引用通知。
+- `DISCLAIMER.md`：正式免责声明。
+- `PRIVACY.md`：隐私说明。
 
 ## 4. 源码设计
 
@@ -287,7 +283,7 @@ swiftc -typecheck \
 test -x "/Users/xinyu/Documents/随便/CloudLocalManagerSource/dist/CloudLocal Manager.app/Contents/MacOS/CloudLocalManager"
 ```
 
-默认开源构建不使用私有证书，但会做本机 ad-hoc App 封装，因此可以用 `codesign --verify` 检查包结构。需要正式分发可双击二进制时，由分发者使用自己的 Apple Developer 证书签名和公证。
+默认开源构建不使用私有证书，但会做本机 ad-hoc App 封装，因此可以用 `codesign --verify` 检查包结构。
 
 ### 7.3 App 信息
 
@@ -313,39 +309,27 @@ open -n "/Users/xinyu/Documents/随便/CloudLocalManagerSource/dist/CloudLocal M
 pgrep -fl CloudLocalManager
 ```
 
-说明：本机 ad-hoc App 封装不需要 Apple Developer 账号，也不包含任何私有证书。开源用户也可以用 `./run.sh` 从源码运行。
+说明：本机 ad-hoc App 封装不包含任何私有证书。开源用户也可以用 `./run.sh` 从源码运行。
 
-## 8. App Store 准备状态
+## 8. 开源发布状态
 
 已准备：
 
 - 英文 App 名称：`CloudLocal Manager`
 - 图标：`Assets/CloudLocalManager.icns`
-- 中文/英文上架文案：`AppStore/metadata-zh.md`、`AppStore/metadata-en.md`
-- 发布检查清单：`AppStore/release-checklist.md`
-- 沙盒权限草案：`Entitlements-AppStore.plist`
+- 正式法律通知：`NOTICE.md`
+- 隐私与免责声明：`PRIVACY.md`、`DISCLAIMER.md`
+- MIT 开源许可证：`LICENSE`
+- 英文优先、中文随后说明文档：`README.md`
+- GitHub Actions 构建检查：`.github/workflows/build.yml`
 
-当前不能直接发布到 Mac App Store 的原因：
+开源发布边界：
 
-- 本机没有完整 Xcode
-- 仓库不包含 Apple Developer 签名证书，发布者需要使用自己的证书
-- 当前 Bundle ID 是 `local.xinyu.CloudLocalManager`，正式上架前建议换成你自己域名下的 reverse-DNS ID，例如 `com.yourname.cloudlocalmanager`
-- 付费上架还需要 App Store Connect 中接受 Paid Apps Agreement，并完成税务和收款信息
+- 仓库只包含开源发布所需材料，不包含商业发布草稿或发布平台配置。
+- 仓库不包含私有签名材料、账号资料或本机信任配置。
+- 建议通过 GitHub 发布源码，由用户本机运行 `./run.sh` 或 `./build.sh`。
 
-## 9. App Store 签名构建草案
-
-有 Apple 证书后，可用同一个脚本传入签名身份和 entitlements：
-
-```zsh
-APP_PATH="/Users/xinyu/Downloads/CloudLocal Manager.app" \
-SIGN_IDENTITY="3rd Party Mac Developer Application: Your Name (TEAMID)" \
-ENTITLEMENTS="/Users/xinyu/Documents/随便/CloudLocalManagerSource/Entitlements-AppStore.plist" \
-/Users/xinyu/Documents/随便/CloudLocalManagerSource/build.sh
-```
-
-注意：Mac App Store 通常还需要用 Xcode Organizer 或 Transporter 上传，并且要用正确的 Distribution / Installer 证书和 App Store Connect app record。仅本地自签名不能上架。
-
-## 10. 当前文件校验值
+## 9. 当前文件校验值
 
 记录时的 SHA-256：
 
@@ -354,23 +338,23 @@ c9c8c0da7ea21f9272ea5cc380d387f69a85ff1b82d51d85e2b6eb9e94624c9b  Sources/CloudL
 a636870864c0f322f55b496e1c0d91efe9cd75516a896249fec470c773e77dd6  build.sh
 ed4502bebcb2612294d1fcc1ae1b32b2b393db529472d08639384da2a773ddb8  run.sh
 62b99408b80541953739b8729a1f0da869376ed1d1f761e6c16dcd789bef23d0  Assets/CloudLocalManager.icns
-3550d7528b2b1ff3f06eb458e26ca1cf488fceef2dbdfd01a8de968ff30224da  README.md
+053bbf66e481b5060bf32e36420931dd715f4b37150959f5b65f4bc0fe5d70ed  README.md
 9dfd02e962822914655282eae73a4b4e4b969f9d404e99acd69af76c4a360a7f  LICENSE
-868162f44a9756e8d193c7989d4bff46237b5dbf16a2723d25e13645ac550c35  NOTICE.md
+728025d6c8efbec051f89e2b27ae2252c04adef727f2f8a79e2d54343e6f8026  NOTICE.md
 3a9be328e5c8ecc9aa2d7f64cec3333791e1fff8955543a22335b21d6b99b13a  PRIVACY.md
 5944045b7e101b39378db17600595dba5ffe47aad6077a3ac0553ce8be77384a  DISCLAIMER.md
 ```
 
 如果继续修改源码，这些值会变化。
 
-## 11. 复现流程摘要
+## 10. 复现流程摘要
 
 从干净源码目录重新生成 App：
 
 ```zsh
 cd /Users/xinyu/Documents/随便/CloudLocalManagerSource
 
-swift Tools/make_app_icon.swift "$PWD"
+swift Tools/make_icon.swift "$PWD"
 
 ICONSET="$PWD/Assets/CloudLocalManager.iconset"
 PNG="$PWD/Assets/CloudLocalManager-1024.png"

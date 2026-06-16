@@ -9,5 +9,3 @@
 - Improved scan cancellation and UI update batching.
 - Switched table row IDs to stable file paths.
 - Added reproducible icon generation script.
-- Prepared App Store sandbox entitlement draft.
-
